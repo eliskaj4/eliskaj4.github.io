@@ -1,1 +1,562 @@
 wow
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>One Direction Soulmate Quiz ✨</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #fdfbfb 0%, #f3e7e9 50%, #e3eeff 100%);
+            --card-bg: rgba(255, 255, 255, 0.82);
+            --text-main: #2c2529;
+            --text-muted: #6e6368;
+            --accent: #b86b77;
+            --accent-hover: #9e5460;
+            --border-soft: rgba(184, 107, 119, 0.25);
+            --shadow-soft: 0 20px 40px rgba(44, 37, 41, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        /* Jemný film grain efekt na pozadí */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: radial-gradient(rgba(44, 37, 41, 0.04) 1px, transparent 0);
+            background-size: 24px 24px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 680px;
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: 28px;
+            padding: 40px 35px;
+            box-shadow: var(--shadow-soft);
+            transition: all 0.4s ease;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .subtitle {
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            font-size: 0.75rem;
+            color: var(--accent);
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* Úvodní obrazovka */
+        #start-screen {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        #start-screen h1 {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        #start-screen p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            max-width: 480px;
+            margin: 0 auto 30px;
+        }
+
+        .btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 15px 36px;
+            font-size: 1rem;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 500;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(184, 107, 119, 0.3);
+        }
+
+        .btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(184, 107, 119, 0.4);
+        }
+
+        /* Kvízová obrazovka */
+        .hidden {
+            display: none !important;
+        }
+
+        .progress-wrapper {
+            margin-bottom: 28px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(184, 107, 119, 0.15);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            width: 10%;
+            border-radius: 10px;
+            transition: width 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        #question-text {
+            font-size: 1.65rem;
+            margin-bottom: 26px;
+            line-height: 1.3;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid var(--border-soft);
+            padding: 16px 20px;
+            border-radius: 16px;
+            text-align: left;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option-btn:hover {
+            background: #fff;
+            border-color: var(--accent);
+            transform: translateX(6px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.04);
+        }
+
+        /* Výsledková obrazovka */
+        #result-screen {
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        #result-screen h2 {
+            font-size: 2.1rem;
+            margin-bottom: 8px;
+        }
+
+        .results-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        .polaroid-card {
+            background: #fff;
+            padding: 14px 14px 22px 14px;
+            border-radius: 14px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.07);
+            border: 1px solid rgba(0,0,0,0.04);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .polaroid-card img {
+            width: 100%;
+            height: 230px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            background-color: #f3e7e9;
+        }
+
+        .card-tag {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--accent);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .polaroid-card h3 {
+            font-size: 1.35rem;
+            margin-bottom: 8px;
+        }
+
+        .polaroid-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 28px 20px;
+            }
+            #start-screen h1 {
+                font-size: 2rem;
+            }
+            .results-cards {
+                grid-template-columns: 1fr;
+            }
+            .polaroid-card img {
+                height: 260px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Úvod -->
+    <div id="start-screen">
+        <span class="subtitle">1D Aesthetic Personality Test</span>
+        <h1>Jaká éra a člen One Direction jsou tvoje spřízněná duše?</h1>
+        <p>Odpověz na 10 otázek podle své intuice a zjisti, které album dokonale vystihuje tvůj životní vibe a se kterým z kluků by sis nejvíc rozuměl/a.</p>
+        <button class="btn" onclick="startQuiz()">Spustit kvíz ✨</button>
+    </div>
+
+    <!-- Kvíz -->
+    <div id="quiz-screen" class="hidden">
+        <div class="progress-wrapper">
+            <div class="progress-info">
+                <span id="question-counter">Otázka 1 z 10</span>
+                <span id="progress-percent">10%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </div>
+        <h2 id="question-text">Text otázky</h2>
+        <div class="options-grid" id="options-container"></div>
+    </div>
+
+    <!-- Výsledek -->
+    <div id="result-screen" class="hidden">
+        <span class="subtitle">Tvůj osudový match</span>
+        <h2>Tvoje 1D kombinace je na světě!</h2>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">Tady je tvoje hudební éra a parťák pro život:</p>
+
+        <div class="results-cards">
+            <!-- Karta alba -->
+            <div class="polaroid-card">
+                <img id="album-img" src="" alt="Album Cover">
+                <span class="card-tag">Spřízněné album</span>
+                <h3 id="album-title">Název alba</h3>
+                <p id="album-desc">Popis alba...</p>
+            </div>
+
+            <!-- Karta člena -->
+            <div class="polaroid-card">
+                <img id="member-img" src="" alt="Člen 1D">
+                <span class="card-tag">Spřízněný člen</span>
+                <h3 id="member-title">Jméno člena</h3>
+                <p id="member-desc">Popis člena...</p>
+            </div>
+        </div>
+
+        <button class="btn" onclick="restartQuiz()">Zkusit kvíz znovu ↺</button>
+    </div>
+</div>
+
+<script>
+    // Databáze 10 otázek
+    // Albu přidělujeme body: uan (Up All Night), tmh (Take Me Home), mm (Midnight Memories), four (Four), mitam (Made in the A.M.)
+    // Členům přidělujeme body: harry, niall, louis, liam, zayn
+    const questions = [
+        {
+            q: "1. Jak vypadá tvůj naprosto ideální páteční večer?",
+            options: [
+                { text: "Spontánní výlet autem s přáteli a hlasitým zpíváním z okýnka.", album: "uan", member: "louis" },
+                { text: "Večeře při svíčkách, dobré víno a dlouhé filozofické debaty.", album: "four", member: "harry" },
+                { text: "Pohoda doma s kytarou, deskovkami a oblíbeným jídlem.", album: "tmh", member: "niall" },
+                { text: "Noční procházka městem se sluchátky v uších a skicákem.", album: "mm", member: "zayn" },
+                { text: "Klidný večer s hrnkem čaje, plánováním budoucnosti a dobrým filmem.", album: "mitam", member: "liam" }
+            ]
+        },
+        {
+            q: "2. Vyber si estetiku, která ti je nejbližší:",
+            options: [
+                { text: "Vintage 70s, vinylové desky, květiny a barevné šátky.", album: "four", member: "harry" },
+                { text: "Černá kožená bunda, neonová světla a půlnoční rebelie.", album: "mm", member: "zayn" },
+                { text: "Slunečné léto, polaroidy, džínovina a bezstarostný smích.", album: "uan", member: "niall" },
+                { text: "Podzimní Londýn, teplé svetry, déšť za oknem a nostalgie.", album: "mitam", member: "liam" },
+                { text: "Tepláky, tenisky, fotbalové hřiště a sarkastický humor.", album: "tmh", member: "louis" }
+            ]
+        },
+        {
+            q: "3. Jakou roli hraješ ve své partě přátel?",
+            options: [
+                { text: "Ten, kdo vymýšlí všechny bláznivé nápady a drží partu pohromadě.", album: "uan", member: "louis" },
+                { text: "Empatický posluchač, který každého obejme a poradí.", album: "four", member: "harry" },
+                { text: "Zodpovědný plánovač, který vždycky hlídá, aby všichni v pořádku dorazili domů.", album: "mitam", member: "liam" },
+                { text: "Věčný optimista, který rozesměje i kámen a nosí dobrou náladu.", album: "tmh", member: "niall" },
+                { text: "Tajemný pozorovatel, který mluví méně, ale když už něco řekne, stojí to za to.", album: "mm", member: "zayn" }
+            ]
+        },
+        {
+            q: "4. Který nápoj by sis teď hned objednal/a v kavárně?",
+            options: [
+                { text: "Matcha latte s ovesným mlékem.", album: "four", member: "harry" },
+                { text: "Poctivý černý čaj s kapkou mléka (PG Tips styl).", album: "tmh", member: "louis" },
+                { text: "Ledové americano – rychle a bez zbytečností.", album: "mm", member: "zayn" },
+                { text: "Horká čokoláda se šlehačkou nebo karamelové cappuccino.", album: "mitam", member: "liam" },
+                { text: "Cokoliv osvěžujícího, hlavně ať je k tomu něco dobrého na zub.", album: "uan", member: "niall" }
+            ]
+        },
+        {
+            q: "5. Co pro tebe znamená láska?",
+            options: [
+                { text: "Svobodu, vzájemný respekt a tanec v kuchyni ve dvě ráno.", album: "four", member: "harry" },
+                { text: "Hluboké pouto, které přetrvá i když se cesty na chvíli rozdělí.", album: "mitam", member: "liam" },
+                { text: "Vášeň, intenzitu a pocit, že jste jen vy dva proti celému světu.", album: "mm", member: "zayn" },
+                { text: "Nejlepší přátelství, spoustu smíchu a nulovou přetvářku.", album: "tmh", member: "niall" },
+                { text: "Dobrodružství a absolutní věrnost za každých okolností.", album: "uan", member: "louis" }
+            ]
+        },
+        {
+            q: "6. Vyber si vysněnou dovolenou:",
+            options: [
+                { text: "Roadtrip po Irsku nebo Skotsku s akustickou kytarou v kufru.", album: "four", member: "niall" },
+                { text: "Italské pobřeží Amalfi – slunce, moře a vintage kabriolet.", album: "tmh", member: "harry" },
+                { text: "Noční Tokio nebo New York – světla velkoměsta, která nikdy nespí.", album: "mm", member: "zayn" },
+                { text: "Chata u jezera v Anglii, klid, příroda a žádný signál.", album: "mitam", member: "liam" },
+                { text: "Festivalový víkend plný hudby, stanování a nekonečné energie.", album: "uan", member: "louis" }
+            ]
+        },
+        {
+            q: "7. Jak reaguješ, když nastane nečekaný problém?",
+            options: [
+                { text: "Zachovám chladnou hlavu a okamžitě vymyslím záložní plán.", album: "mitam", member: "liam" },
+                { text: "Odlehčím situaci vtipem, aby nikdo nepanikařil.", album: "tmh", member: "louis" },
+                { text: "Stáhnu se do ústraní, abych si v klidu srovnal/a myšlenky.", album: "mm", member: "zayn" },
+                { text: "Věřím, že všechno nakonec dopadne přesně tak, jak má.", album: "four", member: "harry" },
+                { text: "Zavolám kamarádům a vyřešíme to společně.", album: "uan", member: "niall" }
+            ]
+        },
+        {
+            q: "8. Který hudební nástroj nebo zvuk tě nejvíc přitahuje?",
+            options: [
+                { text: "Akustická kytara u táboráku.", album: "tmh", member: "niall" },
+                { text: "Výrazné bicí a elektrická kytara se stadionovým zvukem.", album: "mm", member: "louis" },
+                { text: "Jemný klavír a smyčce, ze kterých běhá mráz po zádech.", album: "mitam", member: "zayn" },
+                { text: "Retro syntezátory a harmonické vokály.", album: "four", member: "harry" },
+                { text: "Chytlavý popový beat, který tě okamžitě zvedne ze židle.", album: "uan", member: "liam" }
+            ]
+        },
+        {
+            q: "9. Jaký filmový žánr si pustíš nejraději?",
+            options: [
+                { text: "Romantické drama ze staré školy s krásnou kamerou.", album: "four", member: "harry" },
+                { text: "Akční sci-fi nebo komiksovku s propracovaným světem.", album: "mitam", member: "liam" },
+                { text: "Kultovní indie film nebo psychologický thriller.", album: "mm", member: "zayn" },
+                { text: "Nostalgickou teen komedii z počátku milénia.", album: "uan", member: "louis" },
+                { text: "Sportovní dokument nebo pohodovou komedii na zlepšení nálady.", album: "tmh", member: "niall" }
+            ]
+        },
+        {
+            q: "10. Které motto nejvíc vystihuje tvoji životní filozofii?",
+            options: [
+                { text: "„Treat People With Kindness.“", album: "four", member: "harry" },
+                { text: "„Žij přítomným okamžikem, zítřek se o sebe postará.“", album: "uan", member: "niall" },
+                { text: "„Zůstaň věrný sám sobě, i když jdeš proti proudu.“", album: "mm", member: "zayn" },
+                { text: "„Nikdy nezapomeň, odkud pocházíš a kdo při tobě stál.“", album: "mitam", member: "louis" },
+                { text: "„Tvrdá práce a pokora tě dostanou kamkoliv.“", album: "tmh", member: "liam" }
+            ]
+        }
+    ];
+
+    // Data výsledků (fotky z Wikimedia Commons / stabilních zdrojů + záložní obrázky)
+    const albumsData = {
+        uan: {
+            title: "Up All Night (2011)",
+            img: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/One_Direction_X_Factor_Live_Glasgow_2_%28cropped%29.jpg/640px-One_Direction_X_Factor_Live_Glasgow_2_%28cropped%29.jpg",
+            desc: "Jsi čistá radost, spontánnost a bezstarostná energie! Tvoje duše miluje nové začátky, letní noci a pocit, že celý svět leží u tvých nohou. Stejně jako debutové album dokážeš každému okamžitě zvednout náladu."
+        },
+        tmh: {
+            title: "Take Me Home (2012)",
+            img: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/One_Direction_2%2C_2013.jpg/640px-One_Direction_2%2C_2013.jpg",
+            desc: "V tobě se snoubí hravost s obrovským srdcem. Máš smysl pro humor, miluješ pohodovou atmosféru mezi svými nejbližšími a lidé se v tvé přítomnosti cítí okamžitě jako doma."
+        },
+        mm: {
+            title: "Midnight Memories (2013)",
+            img: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/One_Direction_2013.jpg/640px-One_Direction_2013.jpg",
+            desc: "Máš v sobě rock'n'rollovou duši, špetku rebelie a hloubku. Nebojíš se jít vlastní cestou, miluješ noční dobrodružství a věci prožíváš naplno – bez polovičatosti."
+        },
+        four: {
+            title: "FOUR (2014)",
+            img: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/One_Direction_Glasgow_3.jpg/640px-One_Direction_Glasgow_3.jpg",
+            desc: "Jsi stará duše s citem pro umění, nostalgii a opravdové emoce. Nepotřebuješ pozlátko – ceníš si autenticity, hlubokých rozhovorů a nadčasové estetiky, která nikdy nevyjde z módy."
+        },
+        mitam: {
+            title: "Made in the A.M. (2015)",
+            img: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/One_Direction_2%2C_2013.jpg/640px-One_Direction_2%2C_2013.jpg",
+            desc: "Vyzrálost, vřelost a hořkosladká krása vzpomínek. Jsi člověk, na kterého je spolehnutí, dokážeš ocenit malé radosti života a víš, že i konce kapitol jsou začátkem něčeho krásného."
+        }
+    };
+
+    const membersData = {
+        harry: {
+            title: "Harry Styles",
+            img: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Harry_Styles_%28cropped%29.jpg/500px-Harry_Styles_%28cropped%29.jpg",
+            desc: "Stejně jako Harry vyzařuješ přirozené charisma, laskavost a kreativitu. Lidé tě milují pro tvoji otevřenou mysl, smysl pro estetiku a schopnost přijmout každého přesně takového, jaký je."
+        },
+        niall: {
+            title: "Niall Horan",
+            img: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Niall_Horan_Portrait.jpg/500px-Niall_Horan_Portrait.jpg",
+            desc: "Jsi slunce každé společnosti! S Niallem sdílíš nakažlivý optimismus, věrnost přátelům a lásku k dobrému jídlu, hudbě a pohodě bez zbytečných dramat."
+        },
+        louis: {
+            title: "Louis Tomlinson",
+            img: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Louis_Tomlinson_%28cropped%29.jpg/500px-Louis_Tomlinson_%28cropped%29.jpg",
+            desc: "Břitký humor, obrovské srdce a nezlomná loajalita. Stejně jako Louis stojíš nohama pevně na zemi, za své blízké bys dýchal/a a dokážeš odlehčit i tu nejtěžší chvíli."
+        },
+        liam: {
+            title: "Liam Payne",
+            img: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Liam_Payne_1D_2.jpg/500px-Liam_Payne_1D_2.jpg",
+            desc: "Jsi oporou pro všechny kolem sebe. S Liamem tě spojuje pečlivost, citlivá duše, smysl pro spravedlnost a snaha dávat do všeho, co děláš, naprosté maximum."
+        },
+        zayn: {
+            title: "Zayn Malik",
+            img: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Zayn_Wiki_%28cropped%29.jpg/500px-Zayn_Wiki_%28cropped%29.jpg",
+            desc: "Tajemný, umělecky založený a autentický. Stejně jako Zayn si chráníš svůj vnitřní svět, nepotřebuješ být za každou cenu středem pozornosti a tvá hloubka fascinuje ostatní."
+        }
+    };
+
+    let currentQuestion = 0;
+    let albumScores = { uan: 0, tmh: 0, mm: 0, four: 0, mitam: 0 };
+    let memberScores = { harry: 0, niall: 0, louis: 0, liam: 0, zayn: 0 };
+
+    function startQuiz() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        currentQuestion = 0;
+        albumScores = { uan: 0, tmh: 0, mm: 0, four: 0, mitam: 0 };
+        memberScores = { harry: 0, niall: 0, louis: 0, liam: 0, zayn: 0 };
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const qData = questions[currentQuestion];
+        document.getElementById("question-counter").innerText = `Otázka ${currentQuestion + 1} z ${questions.length}`;
+        const percent = Math.round(((currentQuestion + 1) / questions.length) * 100);
+        document.getElementById("progress-percent").innerText = `${percent}%`;
+        document.getElementById("progress-fill").style.width = `${percent}%`;
+        document.getElementById("question-text").innerText = qData.q;
+
+        const optionsContainer = document.getElementById("options-container");
+        optionsContainer.innerHTML = "";
+
+        qData.options.forEach(opt => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.innerText = opt.text;
+            btn.onclick = () => selectOption(opt.album, opt.member);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function selectOption(album, member) {
+        albumScores[album]++;
+        memberScores[member]++;
+        currentQuestion++;
+
+        if (currentQuestion < questions.length) {
+            renderQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function getWinner(scoresObj) {
+        return Object.keys(scoresObj).reduce((a, b) => scoresObj[a] >= scoresObj[b] ? a : b);
+    }
+
+    function showResult() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        const winningAlbumKey = getWinner(albumScores);
+        const winningMemberKey = getWinner(memberScores);
+
+        const album = albumsData[winningAlbumKey];
+        const member = membersData[winningMemberKey];
+
+        document.getElementById("album-img").src = album.img;
+        document.getElementById("album-title").innerText = album.title;
+        document.getElementById("album-desc").innerText = album.desc;
+
+        document.getElementById("member-img").src = member.img;
+        document.getElementById("member-title").innerText = member.title;
+        document.getElementById("member-desc").innerText = member.desc;
+    }
+
+    function restartQuiz() {
+        document.getElementById("result-screen").classList.add("hidden");
+        startQuiz();
+    }
+</script>
+
+</body>
+</html>
